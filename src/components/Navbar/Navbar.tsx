@@ -79,7 +79,7 @@ export default function Navbar() {
         <img src="/logo.jpg" alt="Logo" className={styles.logo} />
         <div className={styles.brandText}>
           <span className={styles.name}>Prasanna B</span>
-          <span className={styles.title}>AI and Automation</span>
+          <span className={styles.title}>AI / ML Engineer</span>
         </div>
       </Link>
       

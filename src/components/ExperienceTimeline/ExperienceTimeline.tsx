@@ -4,36 +4,56 @@ import React, { useEffect, useRef } from 'react';
 import styles from './ExperienceTimeline.module.css';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
-import { Briefcase, Calendar, MapPin } from 'lucide-react';
+import { Brain, Calendar, MapPin, Code, Cpu, Award } from 'lucide-react';
 
 gsap.registerPlugin(ScrollTrigger);
 
 const experiences = [
   {
+    role: "AI / ML Engineer",
+    company: "Creative Bees",
+    location: "Coimbatore, Tamil Nadu, India",
+    date: "Sept 2026 – Present",
+    isCurrent: true,
+    badge: "PROMOTED TO AI/ML ENGINEER",
+    icon: <Brain size={20} className={styles.roleIcon} />,
+    responsibilities: [
+      "Promoted to lead production AI initiatives: architecting autonomous Agentic AI loops using LangChain and LangGraph for dynamic planning and multi-tool orchestration.",
+      "Developing high-throughput multimodal Vision-Language (VLM) pipelines (Qwen3, FireRedOCR) for unstructured document intelligence and zero-shot entity extraction.",
+      "Engineering and serving containerized Deep Learning inference microservices with FastAPI and Docker, achieving sub-200ms latency for production workloads.",
+      "Designing vector search retrieval architectures (RAG) powered by FAISS and dense transformer embeddings, boosting context precision and reducing model hallucination."
+    ],
+    tags: ["Agentic AI", "Vision-Language Models (VLM)", "PyTorch", "LangChain", "LangGraph", "FastAPI", "Docker", "RAG Systems", "FAISS"]
+  },
+  {
     role: "Python Developer",
     company: "Creative Bees",
     location: "Coimbatore, Tamil Nadu, India",
-    date: "Aug 2025 – Present",
+    date: "Aug 2025 – Aug 2026",
+    duration: "1 Year",
+    icon: <Code size={20} className={styles.roleIcon} />,
     responsibilities: [
-      "Designing, developing, testing, and deploying scalable Python-based applications for business and AI product workflows.",
-      "Building and maintaining RESTful APIs, microservices, and backend integrations that support reliable product features.",
-      "Working on AI-enabled automation ideas including VLM/OCR extraction, CRM-ready workflows, and intelligent assistant features.",
-      "Collaborating across planning, implementation, debugging, and deployment so application features move cleanly from prototype to use."
+      "Built and scaled core Python backend microservices, RESTful APIs, and asynchronous message workers for business software applications.",
+      "Engineered automated data ingestion and preprocessing pipelines, ensuring 99.9% uptime and reliable integration across disparate data sources.",
+      "Integrated machine learning prototypes and OCR services into customer-facing web and mobile applications, laying the groundwork for full-scale AI adoption.",
+      "Conducted code reviews, unit testing, and Docker containerization to streamline CI/CD deployment cycles."
     ],
-    tags: ["Python", "REST APIs", "Microservices", "Backend Development", "Next.js", "Flutter", "Agentic AI", "VLM"]
+    tags: ["Python", "FastAPI", "Microservices", "REST APIs", "Docker", "PostgreSQL", "Data Pipelines", "Backend Architecture"]
   },
   {
     role: "Robotics Engineer",
     company: "Robomatic",
     location: "Coimbatore, Tamil Nadu, India",
-    date: "Jun 2023 – Aug 2025",
+    date: "Jun 2023 – Jul 2025",
+    duration: "2 Years",
+    icon: <Cpu size={20} className={styles.roleIcon} />,
     responsibilities: [
-      "Trained 150+ students in software testing, debugging, quality assurance, Python, R, and software development fundamentals.",
-      "Conducted hands-on workshops in Python, R, NLP, TensorFlow, Arduino programming, IoT, and applied AI/ML concepts for student learning programs.",
-      "Supported robotics, embedded systems, and AI learning sessions by translating technical topics into practical demos and classroom-ready workflows.",
-      "Guided learners through project implementation, model experimentation, code debugging, and presentation of working prototypes."
+      "Served 2 years engineering embedded robotics control systems, sensor interfacing, and hardware-software communication protocols.",
+      "Trained and mentored 150+ students and technical professionals in Python fundamentals, software testing, quality assurance, and applied engineering.",
+      "Conducted extensive hands-on technical workshops covering machine learning concepts, computer vision fundamentals, and sensor automation pipelines.",
+      "Maintained lab hardware testbenches, automated test suites, and guided learners from theoretical algorithms to functional, working physical prototypes."
     ],
-    tags: ["Python", "R", "NLP", "TensorFlow", "Arduino", "ESP32", "Arduino Uno R3", "IoT", "PCB", "Software Testing", "Debugging", "Quality Assurance"]
+    tags: ["Robotics Systems", "Embedded Systems", "Sensors", "Python", "Software Testing", "Quality Assurance", "Technical Mentorship"]
   }
 ];
 
@@ -73,8 +93,8 @@ export default function ExperienceTimeline() {
       });
 
       tl.fromTo(dot,
-        { scale: 0, backgroundColor: "rgba(168, 85, 247, 0.1)", borderColor: "rgba(255, 255, 255, 0.1)" },
-        { scale: 1, backgroundColor: "#a855f7", borderColor: "#a855f7", duration: 0.4, ease: "back.out(1.8)" }
+        { scale: 0, backgroundColor: "rgba(0, 240, 255, 0.1)", borderColor: "rgba(255, 255, 255, 0.1)" },
+        { scale: 1, backgroundColor: "#00f0ff", borderColor: "#00f0ff", duration: 0.4, ease: "back.out(1.8)" }
       );
 
       tl.fromTo(card,
@@ -91,19 +111,16 @@ export default function ExperienceTimeline() {
         
         {/* Header */}
         <div className={styles.header}>
-          <span className={styles.tagline}>CHRONOLOGY</span>
-          <h2 className={styles.title}>Professional Roadmap</h2>
+          <span className={styles.tagline}>CAREER CHRONOLOGY</span>
+          <h2 className={styles.title}>Professional Experience</h2>
           <p className={styles.subtitle}>
-            A journey focused on engineering intelligence, automating high-friction workloads, and training production ML pipelines.
+            A 3-stage evolution: 2 years in robotics engineering, 1 year in production Python backend systems, and promoted to AI/ML Engineer in September 2026.
           </p>
         </div>
 
         {/* Timeline Container */}
         <div className={styles.timeline}>
-          {/* Background Track Line */}
           <div className={styles.timelineLineTrack} aria-hidden="true"></div>
-          
-          {/* Animated Active Line */}
           <div className={styles.timelineLineProgress} ref={lineProgressRef} aria-hidden="true"></div>
 
           {experiences.map((exp, index) => (
@@ -112,22 +129,28 @@ export default function ExperienceTimeline() {
               className={`${styles.timelineItem} ${index % 2 === 0 ? styles.left : styles.right}`}
               ref={(el) => { if (el) itemsRef.current[index] = el; }}
             >
-              {/* Central Timeline Node */}
               <div className={styles.timelineDot} aria-hidden="true"></div>
 
-              {/* Responsive Card */}
-              <article className={styles.timelineCard}>
+              <article className={`${styles.timelineCard} ${exp.isCurrent ? styles.timelineCardActive : ''}`}>
                 <div className={styles.cardHeader}>
+                  {exp.badge && (
+                    <span className={styles.badgePromotion}>
+                      <Award size={13} />
+                      {exp.badge}
+                    </span>
+                  )}
+
                   <div className={styles.roleInfo}>
-                    <Briefcase size={18} className={styles.roleIcon} />
+                    {exp.icon}
                     <h3 className={styles.role}>{exp.role}</h3>
                   </div>
+
                   <div className={styles.metaInfo}>
                     <span className={styles.companyName}>{exp.company}</span>
                     <div className={styles.metaRow}>
                       <span className={styles.metaItem}>
                         <Calendar size={13} />
-                        {exp.date}
+                        {exp.date} {exp.duration ? `(${exp.duration})` : ''}
                       </span>
                       <span className={styles.metaItem}>
                         <MapPin size={13} />

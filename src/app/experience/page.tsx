@@ -1,8 +1,8 @@
 import ExperienceTimeline from "@/components/ExperienceTimeline/ExperienceTimeline";
 
 export const metadata = {
-  title: "Experience | Prasanna B - AI and Automation",
-  description: "Professional experience of Prasanna B as an AI Engineer.",
+  title: "Experience & Roadmap | Prasanna B — AI/ML Engineer",
+  description: "Professional experience of Prasanna B as an AI/ML Engineer and Machine Learning Instructor.",
 };
 
 export default function ExperiencePage() {

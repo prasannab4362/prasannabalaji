@@ -2,8 +2,8 @@ import AboutSection from "@/components/AboutSection/AboutSection";
 import Certifications from "@/components/Certifications/Certifications";
 
 export const metadata = {
-  title: "About | Prasanna B - AI and Automation",
-  description: "Learn more about Prasanna B's background, vision, and certifications.",
+  title: "About | Prasanna B — AI/ML Engineer",
+  description: "Learn more about Prasanna B's background, AI research, deep learning experience, and certifications.",
 };
 
 export default function AboutPage() {

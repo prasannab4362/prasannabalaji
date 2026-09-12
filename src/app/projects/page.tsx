@@ -2,8 +2,8 @@ import FeaturedProjects from "@/components/FeaturedProjects/FeaturedProjects";
 import GithubSection from "@/components/GithubSection/GithubSection";
 
 export const metadata = {
-  title: "Projects | Prasanna B - AI and Automation",
-  description: "Featured AI projects, autonomous agents, and open-source contributions by Prasanna B.",
+  title: "AI Projects & Models | Prasanna B — AI/ML Engineer",
+  description: "Featured AI & ML projects, autonomous agentic systems, multimodal VLM models, and computer vision architectures by Prasanna B.",
 };
 
 export default function ProjectsPage() {

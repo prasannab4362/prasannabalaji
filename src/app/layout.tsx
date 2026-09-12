@@ -7,23 +7,25 @@ import Footer from "@/components/Footer/Footer";
 import CustomCursor from "@/components/CustomCursor/CustomCursor";
 
 export const metadata: Metadata = {
-  title: "Prasanna B | Python Developer, Robotics Engineer, AI ML Engineer & AI ML Developer",
-  description: "Portfolio of Prasanna B, AI Engineer, Python Developer, Robotics Engineer, and AI/ML Developer. Specializing in Agentic AI, Computer Vision, RAG, and automation pipelines.",
+  title: "Prasanna B | AI/ML Engineer — Generative AI, Agentic Systems & Computer Vision",
+  description: "Portfolio of Prasanna B, AI/ML Engineer specializing in Agentic AI Systems, Large Language Models (LLMs), Vision-Language Models (VLM), Computer Vision, and production ML pipelines.",
   icons: {
     icon: '/icon.jpg',
     apple: '/icon.jpg',
   },
   keywords: [
     "Prasanna B",
-    "Prasanna B Python Developer",
-    "Prasanna B Robotics Engineer",
     "Prasanna B AI ML Engineer",
-    "Prasanna B AI ML Developer",
-    "AI Engineer Coimbatore",
-    "Robotics Engineer Coimbatore",
-    "Python AI Developer",
-    "Agentic AI Portfolio",
-    "Prasanna B"
+    "AI ML Engineer",
+    "Machine Learning Engineer",
+    "Agentic AI Engineer",
+    "Generative AI Specialist",
+    "Computer Vision Engineer",
+    "LLM Engineer",
+    "PyTorch Developer",
+    "Deep Learning Engineer",
+    "MLOps Engineer",
+    "Coimbatore AI Engineer"
   ],
   alternates: {
     canonical: "https://prasannab.in"
@@ -40,10 +42,10 @@ export const metadata: Metadata = {
     },
   },
   openGraph: {
-    title: "Prasanna B | AI Engineer, Python Developer & Robotics Engineer",
-    description: "Building intelligent AI products, Agentic workflows, and end-to-end ML platforms.",
+    title: "Prasanna B | AI/ML Engineer & Generative AI Systems Architect",
+    description: "Building production-grade AI models, autonomous agentic workflows, and high-performance ML pipelines.",
     url: "https://prasannab.in",
-    siteName: "Prasanna B Portfolio",
+    siteName: "Prasanna B AI/ML Portfolio",
     locale: "en_US",
     type: "profile",
     firstName: "Prasanna",
@@ -76,12 +78,12 @@ export default function RootLayout({
       "https://github.com/prasannab4362",
       "https://www.linkedin.com/in/prasanna-balaji18/"
     ],
-    "jobTitle": "AI Engineer & Python Developer & Robotics Engineer",
+    "jobTitle": "AI/ML Engineer",
     "worksFor": {
       "@type": "Organization",
       "name": "Creative Bees"
     },
-    "description": "Prasanna B is an AI Engineer, Python Developer, Robotics Engineer, and AI/ML Developer specializing in Agentic workflows, computer vision, LangChain, RAG, and automation pipelines.",
+    "description": "Prasanna B is an AI/ML Engineer specializing in Agentic workflows, Vision-Language Models (VLM), Computer Vision, RAG architectures, Deep Learning, and production ML pipelines.",
     "address": {
       "@type": "PostalAddress",
       "addressLocality": "Coimbatore",
@@ -91,11 +93,16 @@ export default function RootLayout({
     "knowsAbout": [
       "Artificial Intelligence",
       "Machine Learning",
+      "Deep Learning",
       "Agentic AI",
-      "Robotics",
+      "Vision-Language Models (VLM)",
       "Computer Vision",
-      "Python Development",
-      "Web Automation"
+      "Natural Language Processing (NLP)",
+      "Large Language Models (LLMs)",
+      "RAG Systems",
+      "PyTorch",
+      "TensorFlow",
+      "MLOps"
     ]
   };
 

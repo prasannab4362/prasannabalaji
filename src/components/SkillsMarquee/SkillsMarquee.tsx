@@ -7,52 +7,33 @@ import { ScrollTrigger } from 'gsap/ScrollTrigger';
 
 gsap.registerPlugin(ScrollTrigger);
 
-const skillsList = [
-  "Python", "Next.js", "Flutter", "iOS", "Android", "ESP32", "Arduino", "PCB", 
-  "AI Agents", "VLM", "OCR", "Stable Diffusion", "Voice AI", "WhatsApp Bot", 
-  "LangChain", "FAISS", "TensorFlow", "Power BI", "Docker", "R", "SQL", "PyTorch"
+const aiSkillsMarquee = [
+  "PyTorch", "TensorFlow", "Agentic AI", "LangChain", "LangGraph", 
+  "VLM", "OpenCV", "YOLOv8", "RAG Systems", "FAISS", "Hugging Face", 
+  "Transformers", "FastAPI", "Docker", "Stable Diffusion", "CUDA", 
+  "Scikit-learn", "Whisper AI", "ONNX", "Vector DBs", "Qwen", "Gemini API"
 ];
 
 const categories = [
   {
-    title: "Programming Languages",
-    description: "Core scripts and structural code execution engines.",
-    skills: ["Python", "SQL", "R", "JavaScript", "TypeScript", "Dart"]
+    title: "Deep Learning & Core ML",
+    description: "Neural architecture design, mathematical optimization, and predictive modeling.",
+    skills: ["PyTorch", "TensorFlow", "Scikit-learn", "CUDA", "Keras", "ONNX", "NumPy", "Pandas"]
   },
   {
-    title: "Generative & Agentic AI",
-    description: "Retrieval pipelines and automated cognitive agents.",
-    skills: ["LangChain", "Agentic AI", "Gemini API", "Qwen3", "FAISS", "Prompt Eng.", "RAG Systems"]
+    title: "Generative AI & Agentic Systems",
+    description: "Autonomous reasoning loops, multi-agent swarms, and retrieval-augmented systems.",
+    skills: ["LangChain", "LangGraph", "Agentic AI", "RAG Pipelines", "FAISS", "Vector DBs", "Gemini API", "Qwen", "Prompt Engineering"]
   },
   {
-    title: "VLM, OCR, CV & NLP",
-    description: "Image classification and language sequence parsing.",
-    skills: ["OpenCV", "VLM", "FireRedOCR", "Transformers", "Hugging Face", "spaCy"]
+    title: "Computer Vision & Multimodal VLM",
+    description: "Visual perception, spatial segmentation, document understanding, and audio synthesis.",
+    skills: ["OpenCV", "Vision-Language Models (VLM)", "YOLOv8", "FireRedOCR", "CNNs", "Face Anti-Spoofing", "Stable Diffusion", "Whisper AI"]
   },
   {
-    title: "ML & Deep Learning",
-    description: "Training neural topologies and predictive data models.",
-    skills: ["Scikit-learn", "TensorFlow", "PyTorch", "Keras"]
-  },
-  {
-    title: "Data & Visualization",
-    description: "Exploratory statistics and analytical reporting.",
-    skills: ["Pandas", "NumPy", "Matplotlib", "Seaborn", "Power BI"]
-  },
-  {
-    title: "Full Stack & Mobile Development",
-    description: "Interactive cross-platform client view layers.",
-    skills: ["Next.js", "React", "TypeScript", "Flutter", "iOS", "Android", "REST APIs"]
-  },
-  {
-    title: "IoT, Hardware & PCB",
-    description: "Embedded microcontrollers and circuit architecture.",
-    skills: ["Arduino", "Arduino Uno R3", "ESP32", "IoT", "Sensors", "PCB", "Embedded Systems"]
-  },
-  {
-    title: "Dev Tools & Platforms",
-    description: "Work environment automation and containers.",
-    skills: ["Streamlit", "Jupyter", "Docker", "GitHub", "VS Code", "Colab"]
+    title: "MLOps, Data Pipelines & Serving",
+    description: "Production packaging, low-latency model inference, and containerized deployment.",
+    skills: ["FastAPI", "Docker", "Hugging Face", "Model Quantization", "Streamlit", "Git", "Jupyter", "Model Serving", "Python"]
   }
 ];
 
@@ -65,8 +46,8 @@ export default function SkillsMarquee() {
     gsap.fromTo(cardsRef.current,
       { 
         opacity: 0, 
-        y: 60, 
-        rotateX: 10,
+        y: 50, 
+        rotateX: 8,
         transformPerspective: 1000
       },
       {
@@ -74,7 +55,7 @@ export default function SkillsMarquee() {
         y: 0,
         rotateX: 0,
         duration: 0.8,
-        stagger: 0.1,
+        stagger: 0.12,
         ease: "power3.out",
         scrollTrigger: {
           trigger: `.${styles.categories}`,
@@ -95,16 +76,15 @@ export default function SkillsMarquee() {
     const xc = rect.width / 2;
     const yc = rect.height / 2;
     
-    // Calculate 3D tilt degree based on mouse position relative to card center
-    const angleX = (yc - y) / 10; 
-    const angleY = (x - xc) / 10; 
+    const angleX = (yc - y) / 12; 
+    const angleY = (x - xc) / 12; 
 
     gsap.to(card, {
       rotateX: angleX,
       rotateY: angleY,
-      scale: 1.03,
-      boxShadow: "0 20px 40px rgba(168, 85, 247, 0.15)",
-      borderColor: "rgba(168, 85, 247, 0.4)",
+      scale: 1.025,
+      boxShadow: "0 20px 40px rgba(168, 85, 247, 0.18)",
+      borderColor: "rgba(168, 85, 247, 0.45)",
       duration: 0.3,
       ease: "power2.out"
     });
@@ -129,18 +109,17 @@ export default function SkillsMarquee() {
     <section className={styles.container} id="skills" ref={containerRef}>
       
       <div className={`${styles.header} skills-header`}>
-        <span className={styles.tagline}>TECHNOLOGY ARSENAL</span>
-        <h1 className={styles.title}>Frameworks & Tooling</h1>
+        <span className={styles.tagline}>AI / ML TECHNICAL ARSENAL</span>
+        <h2 className={styles.title}>Frameworks & Tooling</h2>
         <p className={styles.subtitle}>
-          Architecting from multi-modal LLM frameworks and computer vision models to modern, scalable full-stack web systems.
+          Architecting from multi-modal vision-language models and deep neural networks to production-grade agentic AI systems.
         </p>
       </div>
 
-      {/* Infinite Marquee with emerald neon style */}
+      {/* Infinite Marquee with glowing AI tech */}
       <div className={styles.marqueeWrap}>
         <div className={styles.marqueeTrack}>
-          {/* Double the list to make it seamless */}
-          {[...skillsList, ...skillsList].map((skill, index) => (
+          {[...aiSkillsMarquee, ...aiSkillsMarquee].map((skill, index) => (
             <span key={index}>{skill}</span>
           ))}
         </div>

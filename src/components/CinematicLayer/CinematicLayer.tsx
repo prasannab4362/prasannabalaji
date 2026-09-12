@@ -1,135 +1,237 @@
 "use client";
 
-import React, { useRef, useMemo } from 'react';
-import { Canvas, useFrame, useThree } from '@react-three/fiber';
-import * as THREE from 'three';
+import React, { useEffect, useRef } from 'react';
 
-const ParticleSwarm = () => {
-  const pointsRef = useRef<THREE.Points>(null);
-  const { mouse, viewport } = useThree();
+interface Particle {
+  x: number;
+  y: number;
+  vx: number;
+  vy: number;
+  radius: number;
+  baseRadius: number;
+  color: string;
+  alpha: number;
+  pulseSpeed: number;
+  pulsePhase: number;
+}
 
-  const particleCount = 1200; // Dense constellation
-
-  // Generate particles
-  const [positions, colors, randoms] = useMemo(() => {
-    const pos = new Float32Array(particleCount * 3);
-    const col = new Float32Array(particleCount * 3);
-    const rnd = new Float32Array(particleCount * 3);
-
-    const colorPurple = new THREE.Color('#a855f7');
-    const colorBeige = new THREE.Color('#dfd7ca');
-
-    for (let i = 0; i < particleCount; i++) {
-      // Initialize in circular shells around center
-      const angle = Math.random() * Math.PI * 2;
-      const radius = Math.random() * 8 + 0.5; // Radius from 0.5 to 8.5
-      pos[i * 3] = Math.cos(angle) * radius;
-      pos[i * 3 + 1] = Math.sin(angle) * radius;
-      pos[i * 3 + 2] = (Math.random() - 0.5) * 8; // Depth spread
-
-      // Mix between purple and beige
-      const mixedColor = colorBeige.clone().lerp(colorPurple, Math.random() > 0.45 ? 1 : 0.15);
-      col[i * 3] = mixedColor.r;
-      col[i * 3 + 1] = mixedColor.g;
-      col[i * 3 + 2] = mixedColor.b;
-
-      // Radially distributed random properties
-      rnd[i * 3] = radius; // Orbit radius
-      rnd[i * 3 + 1] = Math.random() * 0.1 + 0.02; // Speed factor
-      rnd[i * 3 + 2] = angle; // Initial angle
-    }
-
-    return [pos, col, rnd];
-  }, [particleCount]);
-
-  // Create a soft glowing particle texture
-  const particleTexture = useMemo(() => {
-    const canvas = document.createElement('canvas');
-    canvas.width = 64;
-    canvas.height = 64;
-    const ctx = canvas.getContext('2d');
-    if (ctx) {
-      const gradient = ctx.createRadialGradient(32, 32, 0, 32, 32, 32);
-      gradient.addColorStop(0, 'rgba(255, 255, 255, 1)');
-      gradient.addColorStop(0.2, 'rgba(168, 85, 247, 0.8)');
-      gradient.addColorStop(0.5, 'rgba(223, 215, 202, 0.2)');
-      gradient.addColorStop(1, 'rgba(0, 0, 0, 0)');
-      ctx.fillStyle = gradient;
-      ctx.fillRect(0, 0, 64, 64);
-    }
-    const texture = new THREE.CanvasTexture(canvas);
-    texture.needsUpdate = true;
-    return texture;
-  }, []);
-
-  useFrame((state) => {
-    if (!pointsRef.current) return;
-    
-    const time = state.clock.getElapsedTime();
-    const positionsAttr = pointsRef.current.geometry.attributes.position;
-
-    // Orbit constellation motion
-    for (let i = 0; i < particleCount; i++) {
-      const i3 = i * 3;
-      const radius = randoms[i3];
-      const speed = randoms[i3 + 1];
-      const initialAngle = randoms[i3 + 2];
-      
-      const currentAngle = initialAngle + time * speed;
-      positionsAttr.array[i3] = Math.cos(currentAngle) * radius;
-      positionsAttr.array[i3 + 1] = Math.sin(currentAngle) * radius + Math.sin(time * 0.1 + radius) * 0.3;
-    }
-    
-    positionsAttr.needsUpdate = true;
-
-    // Mouse parallax effect
-    const targetX = (mouse.x * viewport.width) / 12;
-    const targetY = (mouse.y * viewport.height) / 12;
-    
-    pointsRef.current.rotation.x += (targetY * 0.03 - pointsRef.current.rotation.x) * 0.05;
-    pointsRef.current.rotation.y += (targetX * 0.03 - pointsRef.current.rotation.y) * 0.05;
-
-    // Scroll morphing integration
-    const scrollY = typeof window !== 'undefined' ? window.scrollY : 0;
-    const maxScroll = typeof window !== 'undefined' ? document.body.scrollHeight - window.innerHeight : 1;
-    const scrollPercent = scrollY / (maxScroll || 1);
-    
-    // Zoom constellation closer and rotate on scroll
-    pointsRef.current.position.z = scrollPercent * 3.5;
-    pointsRef.current.rotation.z = scrollPercent * Math.PI * 0.35;
-  });
-
-  return (
-    <points ref={pointsRef}>
-      <bufferGeometry>
-        <bufferAttribute
-          attach="attributes-position"
-          args={[positions, 3]}
-        />
-        <bufferAttribute
-          attach="attributes-color"
-          args={[colors, 3]}
-        />
-      </bufferGeometry>
-      <pointsMaterial
-        size={0.15}
-        map={particleTexture}
-        vertexColors
-        transparent
-        depthWrite={false}
-        blending={THREE.AdditiveBlending}
-        opacity={0.6}
-      />
-    </points>
-  );
-};
+interface SynapsePulse {
+  fromIdx: number;
+  toIdx: number;
+  progress: number;
+  speed: number;
+  color: string;
+}
 
 export default function CinematicLayer() {
+  const canvasRef = useRef<HTMLCanvasElement | null>(null);
+
+  useEffect(() => {
+    const canvas = canvasRef.current;
+    if (!canvas) return;
+
+    const ctx = canvas.getContext('2d', { alpha: true });
+    if (!ctx) return;
+
+    let animationFrameId: number;
+    let width = (canvas.width = window.innerWidth);
+    let height = (canvas.height = window.innerHeight);
+
+    // Responsive particle count based on screen size
+    const particleCount = Math.min(85, Math.floor((width * height) / 15000));
+    const maxConnectionDistance = 145;
+    const mouse = { x: -1000, y: -1000, radius: 160 };
+
+    // Electric Cyan, Cobalt Blue, Neon Emerald, and Ice White
+    const colors = [
+      'rgba(0, 240, 255, ',    // Electric Cyan
+      'rgba(56, 189, 248, ',   // Sky Blue
+      'rgba(59, 130, 246, ',   // Cobalt Blue
+      'rgba(16, 185, 129, ',   // Neon Emerald
+      'rgba(248, 250, 252, ',  // Crisp Ice White
+    ];
+
+    const particles: Particle[] = [];
+    for (let i = 0; i < particleCount; i++) {
+      const radius = Math.random() * 2 + 1;
+      particles.push({
+        x: Math.random() * width,
+        y: Math.random() * height,
+        vx: (Math.random() - 0.5) * 0.55,
+        vy: (Math.random() - 0.5) * 0.55,
+        radius,
+        baseRadius: radius,
+        color: colors[Math.floor(Math.random() * colors.length)],
+        alpha: Math.random() * 0.5 + 0.35,
+        pulseSpeed: Math.random() * 0.03 + 0.015,
+        pulsePhase: Math.random() * Math.PI * 2,
+      });
+    }
+
+    const pulses: SynapsePulse[] = [];
+    const maxPulses = 14;
+
+    const handleResize = () => {
+      if (!canvas) return;
+      width = canvas.width = window.innerWidth;
+      height = canvas.height = window.innerHeight;
+    };
+
+    const handleMouseMove = (e: MouseEvent) => {
+      mouse.x = e.clientX;
+      mouse.y = e.clientY;
+    };
+
+    const handleMouseLeave = () => {
+      mouse.x = -1000;
+      mouse.y = -1000;
+    };
+
+    window.addEventListener('resize', handleResize);
+    window.addEventListener('mousemove', handleMouseMove, { passive: true });
+    document.addEventListener('mouseleave', handleMouseLeave);
+
+    let isVisible = true;
+    const handleVisibilityChange = () => {
+      isVisible = !document.hidden;
+    };
+    document.addEventListener('visibilitychange', handleVisibilityChange);
+
+    const render = () => {
+      if (!isVisible) {
+        animationFrameId = requestAnimationFrame(render);
+        return;
+      }
+
+      ctx.clearRect(0, 0, width, height);
+
+      // Update and draw Neural Nodes
+      for (let i = 0; i < particles.length; i++) {
+        const p = particles[i];
+
+        p.x += p.vx;
+        p.y += p.vy;
+
+        if (p.x < 0 || p.x > width) p.vx *= -1;
+        if (p.y < 0 || p.y > height) p.vy *= -1;
+
+        // Interactive mouse gravity beam
+        const dx = mouse.x - p.x;
+        const dy = mouse.y - p.y;
+        const dist = Math.sqrt(dx * dx + dy * dy);
+        if (dist < mouse.radius && dist > 0) {
+          const force = (mouse.radius - dist) / mouse.radius;
+          p.x -= (dx / dist) * force * 2.2;
+          p.y -= (dy / dist) * force * 2.2;
+        }
+
+        p.pulsePhase += p.pulseSpeed;
+        const currentRadius = p.baseRadius + Math.sin(p.pulsePhase) * 0.7;
+        const currentAlpha = p.alpha + Math.sin(p.pulsePhase) * 0.18;
+
+        // Draw node
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, Math.max(0.5, currentRadius), 0, Math.PI * 2);
+        ctx.fillStyle = `${p.color}${Math.max(0.15, currentAlpha)})`;
+        ctx.fill();
+
+        // Outer cyan halo for primary nodes
+        if (p.baseRadius > 2) {
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, currentRadius * 2.8, 0, Math.PI * 2);
+          ctx.fillStyle = `${p.color}0.09)`;
+          ctx.fill();
+        }
+      }
+
+      // Draw Synaptic Tensor Lines
+      for (let i = 0; i < particles.length; i++) {
+        for (let j = i + 1; j < particles.length; j++) {
+          const p1 = particles[i];
+          const p2 = particles[j];
+          const dx = p1.x - p2.x;
+          const dy = p1.y - p2.y;
+          const dist = Math.sqrt(dx * dx + dy * dy);
+
+          if (dist < maxConnectionDistance) {
+            const lineAlpha = (1 - dist / maxConnectionDistance) * 0.24;
+            ctx.beginPath();
+            ctx.moveTo(p1.x, p1.y);
+            ctx.lineTo(p2.x, p2.y);
+            ctx.strokeStyle = `rgba(0, 240, 255, ${lineAlpha})`;
+            ctx.lineWidth = 0.75;
+            ctx.stroke();
+
+            // Spawn data packet
+            if (pulses.length < maxPulses && Math.random() < 0.0009) {
+              pulses.push({
+                fromIdx: i,
+                toIdx: j,
+                progress: 0,
+                speed: Math.random() * 0.022 + 0.012,
+                color: Math.random() > 0.4 ? '#00f0ff' : '#38bdf8',
+              });
+            }
+          }
+        }
+      }
+
+      // Draw Data Synaptic Pulses
+      for (let k = pulses.length - 1; k >= 0; k--) {
+        const pulse = pulses[k];
+        pulse.progress += pulse.speed;
+
+        if (pulse.progress >= 1) {
+          pulses.splice(k, 1);
+          continue;
+        }
+
+        const p1 = particles[pulse.fromIdx];
+        const p2 = particles[pulse.toIdx];
+        if (!p1 || !p2) {
+          pulses.splice(k, 1);
+          continue;
+        }
+
+        const currentX = p1.x + (p2.x - p1.x) * pulse.progress;
+        const currentY = p1.y + (p2.y - p1.y) * pulse.progress;
+
+        ctx.beginPath();
+        ctx.arc(currentX, currentY, 2.2, 0, Math.PI * 2);
+        ctx.fillStyle = pulse.color;
+        ctx.shadowColor = '#00f0ff';
+        ctx.shadowBlur = 10;
+        ctx.fill();
+        ctx.shadowBlur = 0;
+      }
+
+      animationFrameId = requestAnimationFrame(render);
+    };
+
+    render();
+
+    return () => {
+      cancelAnimationFrame(animationFrameId);
+      window.removeEventListener('resize', handleResize);
+      window.removeEventListener('mousemove', handleMouseMove);
+      document.removeEventListener('mouseleave', handleMouseLeave);
+      document.removeEventListener('visibilitychange', handleVisibilityChange);
+    };
+  }, []);
+
   return (
-    <div style={{ position: 'absolute', top: 0, left: 0, width: '100%', height: '100%', pointerEvents: 'none' }}>
-      <Canvas camera={{ position: [0, 0, 5], fov: 75 }} dpr={[1, 2]} gl={{ antialias: false, alpha: true }}>
-        <ParticleSwarm />
-      </Canvas>
-    </div>
+    <canvas
+      ref={canvasRef}
+      style={{
+        position: 'absolute',
+        top: 0,
+        left: 0,
+        width: '100%',
+        height: '100%',
+        pointerEvents: 'none',
+        zIndex: 1,
+      }}
+      aria-hidden="true"
+    />
   );
 }

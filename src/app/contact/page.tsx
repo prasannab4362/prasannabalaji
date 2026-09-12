@@ -1,8 +1,8 @@
 import ContactSection from "@/components/ContactSection/ContactSection";
 
 export const metadata = {
-  title: "Contact | Prasanna B - AI and Automation",
-  description: "Get in touch with Prasanna B for AI engineering, LLM orchestration, computer vision projects, or collaborations.",
+  title: "Contact | Prasanna B — AI/ML Engineer",
+  description: "Get in touch with Prasanna B for AI/ML engineering roles, Agentic AI architectures, computer vision, and deep learning systems.",
 };
 
 export default function ContactPage() {

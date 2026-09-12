@@ -1,8 +1,8 @@
 import SkillsMarquee from "@/components/SkillsMarquee/SkillsMarquee";
 
 export const metadata = {
-  title: "Skills | Prasanna B - AI and Automation",
-  description: "Technical skills including Generative AI, Agentic workflows, Computer Vision, and Automation.",
+  title: "Skills & Arsenal | Prasanna B — AI/ML Engineer",
+  description: "Technical AI arsenal including PyTorch, Deep Learning, Generative AI, Agentic workflows, Computer Vision, and MLOps.",
 };
 
 export default function SkillsPage() {
