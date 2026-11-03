@@ -1,7 +1,8 @@
 import React from 'react';
 import styles from './TeachingSection.module.css';
 import { Lightbulb, Cpu, Code2, BrainCircuit, CalendarDays, ArrowUpRight } from 'lucide-react';
-import { EMAIL, GITHUB_URL, SITE_URL } from '@/lib/site';
+import { whatsappLink, GITHUB_URL, SITE_URL } from '@/lib/site';
+import WhatsAppIcon from '../WhatsAppIcon/WhatsAppIcon';
 
 const path = [
   {
@@ -114,9 +115,11 @@ export default function TeachingSection({ index = "06" }: { index?: string }) {
           </div>
           <a
             className="btn btn-primary"
-            href={`mailto:${EMAIL}?subject=${encodeURIComponent('Sunday Robotics & AI class enquiry')}`}
+            href={whatsappLink("Hi Prasanna, I'd like to know about the Sunday Robotics & AI classes for my child.")}
+            target="_blank"
+            rel="noopener noreferrer"
           >
-            Enquire for your child <ArrowUpRight size={16} />
+            <WhatsAppIcon size={18} /> Enquire on WhatsApp
           </a>
         </div>
 

@@ -110,9 +110,12 @@
   position: relative;
   display: inline-flex;
   align-items: flex-end;
-  height: 1em;
+  /* Tall enough for descenders (g, y) plus room for the italic overhang;
+     overflow stays hidden only so the role can slide in from below. */
+  height: 1.4em;
   font-size: clamp(1.7rem, 4.6vw, 4.4rem);
-  padding-bottom: 0.18em;
+  padding: 0 0.15em 0.08em 0.05em;
+  margin-left: -0.05em;
   overflow: hidden;
   min-width: 0;
 }
@@ -124,7 +127,7 @@
   font-weight: 400;
   text-transform: none;
   letter-spacing: -0.01em;
-  line-height: 1;
+  line-height: 1.25;
   color: var(--cobalt-bright);
   white-space: nowrap;
   animation: roleIn 0.7s var(--ease) both;

@@ -5,7 +5,7 @@ import Navbar from "@/components/Navbar/Navbar";
 import Footer from "@/components/Footer/Footer";
 import CustomCursor from "@/components/CustomCursor/CustomCursor";
 import RevealObserver from "@/components/Reveal/RevealObserver";
-import { SITE_URL, SITE_NAME, EMAIL, GITHUB_URL, LINKEDIN_URL, projects } from "@/lib/site";
+import { SITE_URL, SITE_NAME, GITHUB_URL, LINKEDIN_URL, projects } from "@/lib/site";
 
 export const viewport: Viewport = {
   themeColor: "#04060c",
@@ -78,7 +78,6 @@ export default function RootLayout({
     alternateName: "Prasanna Balaji",
     url: SITE_URL,
     image: `${SITE_URL}/logo.jpg`,
-    email: `mailto:${EMAIL}`,
     sameAs: [GITHUB_URL, LINKEDIN_URL],
     jobTitle: "AI/ML Engineer",
     worksFor: { "@type": "Organization", name: "Creative Bees" },

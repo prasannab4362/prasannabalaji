@@ -8,7 +8,11 @@ export const SITE_URL = 'https://prasannab.in';
 export const SITE_NAME = 'Prasanna B — AI/ML Engineer';
 export const GITHUB_URL = 'https://github.com/prasannab4362';
 export const LINKEDIN_URL = 'https://www.linkedin.com/in/prasanna-balaji18/';
-export const EMAIL = 'prasannamb4362@gmail.com';
+// Contact is WhatsApp-only; the number is used in links but never displayed on the page.
+const WHATSAPP_NUMBER = '918610318934';
+export function whatsappLink(message = "Hi Prasanna, I found your portfolio and would like to talk.") {
+  return `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(message)}`;
+}
 
 // Child pages that set `openGraph` replace the root's, so the generated image is attached explicitly.
 const OG_IMAGE = { url: '/opengraph-image', width: 1200, height: 630, alt: 'Prasanna B — AI/ML Engineer & STEM Educator' };

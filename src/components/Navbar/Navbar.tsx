@@ -4,7 +4,8 @@ import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
 import { usePathname } from 'next/navigation';
-import { ArrowUpRight } from 'lucide-react';
+import WhatsAppIcon from '../WhatsAppIcon/WhatsAppIcon';
+import { whatsappLink } from '@/lib/site';
 import styles from './Navbar.module.css';
 
 const navLinks = [
@@ -16,6 +17,12 @@ const navLinks = [
   { name: "Teaching", id: "teaching", path: "/teaching" },
   { name: "Contact", id: "contact", path: "/contact" },
 ];
+
+/** Locks/unlocks the page scroller (<html>) while the full-screen menu is open. */
+function setScrollLocked(locked: boolean) {
+  if (locked) document.documentElement.style.setProperty('overflow', 'hidden');
+  else document.documentElement.style.removeProperty('overflow');
+}
 
 export default function Navbar() {
   const pathname = usePathname();
@@ -34,8 +41,8 @@ export default function Navbar() {
   }, []);
 
   useEffect(() => {
-    document.body.style.overflow = isOpen ? 'hidden' : '';
-    return () => { document.body.style.overflow = ''; };
+    setScrollLocked(isOpen);
+    return () => setScrollLocked(false);
   }, [isOpen]);
 
   useEffect(() => {
@@ -64,7 +71,9 @@ export default function Navbar() {
       e.preventDefault();
       const element = document.getElementById(id);
       if (element) {
-        element.scrollIntoView({ behavior: 'smooth' });
+        // Unlock scrolling first (the menu may have locked it), then scroll on the next frame
+        setScrollLocked(false);
+        requestAnimationFrame(() => element.scrollIntoView({ behavior: 'smooth' }));
         window.history.pushState(null, "", `#${id}`);
       }
     }
@@ -95,8 +104,14 @@ export default function Navbar() {
           ))}
         </nav>
 
-        <a href="mailto:prasannamb4362@gmail.com" className={styles.cta}>
-          Let&apos;s talk <ArrowUpRight size={15} />
+        <a
+          href={whatsappLink()}
+          target="_blank"
+          rel="noopener noreferrer"
+          className={styles.cta}
+          aria-label="Let's talk on WhatsApp"
+        >
+          <WhatsAppIcon size={16} /> Let&apos;s talk
         </a>
 
         <button
@@ -127,7 +142,15 @@ export default function Navbar() {
           ))}
         </nav>
         <div className={styles.mobileFoot}>
-          <a href="mailto:prasannamb4362@gmail.com" tabIndex={isOpen ? 0 : -1}>prasannamb4362@gmail.com</a>
+          <a
+            href={whatsappLink()}
+            target="_blank"
+            rel="noopener noreferrer"
+            className={styles.mobileCta}
+            tabIndex={isOpen ? 0 : -1}
+          >
+            <WhatsAppIcon size={18} /> Let&apos;s talk on WhatsApp
+          </a>
           <span>Coimbatore, India</span>
         </div>
       </div>

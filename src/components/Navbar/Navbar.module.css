@@ -15,7 +15,9 @@
   border-bottom-color: var(--line);
 }
 
-.menuOpen { background: var(--ink); }
+/* backdrop-filter makes the header a containing block for fixed children,
+   which would trap the full-screen mobile menu inside the 76px bar */
+.menuOpen { background: var(--ink); backdrop-filter: none; -webkit-backdrop-filter: none; }
 
 .inner {
   max-width: var(--container);
@@ -163,7 +165,20 @@
   font-size: 0.78rem;
   color: var(--dim);
 }
-.mobileFoot a { color: var(--white); }
+.mobileCta {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  height: 52px;
+  margin-bottom: 10px;
+  border-radius: 999px;
+  background: var(--cobalt);
+  color: #fff;
+  font-family: var(--font-sans);
+  font-size: 0.95rem;
+  font-weight: 500;
+}
 
 @media (max-width: 1080px) {
   .links, .cta { display: none; }

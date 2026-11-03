@@ -2,6 +2,7 @@ import React from 'react';
 import Link from 'next/link';
 import { ArrowUp } from 'lucide-react';
 import styles from './Footer.module.css';
+import { whatsappLink, GITHUB_URL, LINKEDIN_URL } from '@/lib/site';
 
 const pages = [
   { name: "About", href: "/about" },
@@ -13,10 +14,9 @@ const pages = [
 ];
 
 const socials = [
-  { name: "GitHub", href: "https://github.com/prasannab4362" },
-  { name: "LinkedIn", href: "https://www.linkedin.com/in/prasanna-balaji18/" },
-  { name: "Email", href: "mailto:prasannamb4362@gmail.com" },
-  { name: "Phone", href: "tel:+918610318934" },
+  { name: "WhatsApp", href: whatsappLink() },
+  { name: "GitHub", href: GITHUB_URL },
+  { name: "LinkedIn", href: LINKEDIN_URL },
 ];
 
 export default function Footer() {
