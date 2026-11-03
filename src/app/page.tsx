@@ -4,28 +4,32 @@ import SkillsMarquee from "@/components/SkillsMarquee/SkillsMarquee";
 import ExperienceTimeline from "@/components/ExperienceTimeline/ExperienceTimeline";
 import FeaturedProjects from "@/components/FeaturedProjects/FeaturedProjects";
 import GithubSection from "@/components/GithubSection/GithubSection";
+import TeachingSection from "@/components/TeachingSection/TeachingSection";
 import ContactSection from "@/components/ContactSection/ContactSection";
 
 export default function Home() {
   return (
     <div className="scroll-container">
-      <div className="scroll-section" id="home">
+      <div className="scroll-section">
         <HeroSection />
       </div>
-      <div className="scroll-section" id="about">
+      <div className="scroll-section">
         <AboutSection />
       </div>
-      <div className="scroll-section" id="skills">
+      <div className="scroll-section">
         <SkillsMarquee />
       </div>
-      <div className="scroll-section" id="experience">
+      <div className="scroll-section">
         <ExperienceTimeline />
       </div>
-      <div className="scroll-section" id="projects">
+      <div className="scroll-section">
         <FeaturedProjects />
         <GithubSection />
       </div>
-      <div className="scroll-section" id="contact">
+      <div className="scroll-section">
+        <TeachingSection />
+      </div>
+      <div className="scroll-section">
         <ContactSection />
       </div>
     </div>

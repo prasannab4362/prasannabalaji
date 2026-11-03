@@ -2,21 +2,20 @@
   position: fixed;
   top: 0;
   left: 0;
-  width: 18px;
-  height: 18px;
-  border: 2px solid var(--primary-accent);
-  box-shadow: 0 0 10px rgba(0, 240, 255, 0.5);
+  width: 10px;
+  height: 10px;
   border-radius: 50%;
+  background: #fff;
+  mix-blend-mode: difference;
   pointer-events: none;
   z-index: 9999;
-  transform: translate(-50%, -50%);
-  transition: width 0.25s, height 0.25s, background-color 0.25s, box-shadow 0.25s;
 }
 
 .cursorHover {
-  width: 44px;
-  height: 44px;
-  background-color: rgba(0, 240, 255, 0.15);
-  border-color: var(--primary-accent);
-  box-shadow: 0 0 20px rgba(0, 240, 255, 0.6);
+  width: 56px;
+  height: 56px;
+}
+
+@media (pointer: coarse) {
+  .cursor { display: none; }
 }

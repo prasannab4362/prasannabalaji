@@ -1,5 +1,7 @@
 import React from 'react';
 import styles from './GithubSection.module.css';
+import { ArrowUpRight } from 'lucide-react';
+import StreakImage from './StreakImage';
 
 interface Repo {
   id: number;
@@ -11,144 +13,111 @@ interface Repo {
   pushed_at: string;
 }
 
-const fallbackRepos: Repo[] = [
-  {
-    id: 1,
-    name: "Nami_agent",
-    description: "Autonomous multi-agent workflow engine orchestrating cognitive planning, dynamic tool-calling, and calendar actions with LangChain & LangGraph.",
-    html_url: "https://github.com/prasannab4362/Nami_agent",
-    stargazers_count: 5,
-    language: "Python",
-    pushed_at: new Date().toISOString()
-  },
-  {
-    id: 2,
-    name: "Real_Time_Face_Anti-spoofing_Detection",
-    description: "Deep CNN model combined with OpenCV for real-time biometric liveness detection and facial spoof attack prevention.",
-    html_url: "https://github.com/prasannab4362/Real_Time_Face_Anti-spoofing_Detection",
-    stargazers_count: 4,
-    language: "Python",
-    pushed_at: new Date().toISOString()
-  },
-  {
-    id: 3,
-    name: "EduPDF-Chatbot-Ask-Your-Lesson",
-    description: "Retrieval-Augmented Generation (RAG) assistant querying multi-page PDF documents via FAISS vector indexing and Gemini API.",
-    html_url: "https://github.com/prasannab4362/EduPDF-Chatbot-Ask-Your-Lesson",
-    stargazers_count: 3,
-    language: "Python",
-    pushed_at: new Date().toISOString()
-  },
-  {
-    id: 4,
-    name: "Car_front_Side_Detection",
-    description: "Computer vision and vehicle orientation classification pipeline with OpenCV and YOLO deep learning detectors.",
-    html_url: "https://github.com/prasannab4362/Car_front_Side_Detection",
-    stargazers_count: 3,
-    language: "Python",
-    pushed_at: new Date().toISOString()
-  },
-  {
-    id: 5,
-    name: "prasannabalaji",
-    description: "AI/ML Engineer portfolio platform engineered with Next.js, WebGL/Canvas neural network layers, and modern glassmorphism.",
-    html_url: "https://github.com/prasannab4362/prasannabalaji",
-    stargazers_count: 2,
-    language: "TypeScript",
-    pushed_at: new Date().toISOString()
-  }
+/**
+ * Curated AI/ML repositories, in display order. Live data (stars, language,
+ * description) is merged in from the GitHub API when it is reachable; client
+ * and web projects on the account are intentionally left out.
+ */
+const featured: { name: string; desc: string; language: string }[] = [
+  { name: "AI_RAG_chatbot", desc: "Retrieval-augmented AI chat assistant that answers from business knowledge and captures leads in the conversation.", language: "Python" },
+  { name: "Carvona", desc: "Professional AI tools for automotive image editing, built on open-source generative models.", language: "Python" },
+  { name: "Nami_agent", desc: "Autonomous AI calendar agent orchestrating planning and tool-calling with LangChain & LangGraph.", language: "Python" },
+  { name: "Real_Time_Face_Anti-spoofing_Detection", desc: "YOLOv8-based real-time face anti-spoofing and liveness detection system.", language: "Python" },
+  { name: "Car_front_Side_Detection", desc: "YOLOv8 car front and side detection used in a production vehicle imaging pipeline.", language: "Python" },
+  { name: "jump-height-estimator", desc: "Real-time jump height estimator built with MediaPipe pose tracking and OpenCV.", language: "Python" },
+  { name: "Computer_Vision_Task-Defective_Product_Detector", desc: "PyTorch computer vision model that automatically flags defective products.", language: "Python" },
+  { name: "EduPDF-Chatbot-Ask-Your-Lesson", desc: "AI chatbot that lets students upload lesson PDFs and ask questions about them.", language: "Python" },
 ];
 
 export default async function GithubSection() {
-  let repos: Repo[] = fallbackRepos;
+  let live: Record<string, Repo> = {};
 
   try {
     const controller = new AbortController();
-    const timeoutId = setTimeout(() => controller.abort(), 2000); // 2-second max timeout
+    const timeoutId = setTimeout(() => controller.abort(), 2000); // never block render on GitHub
 
-    const res = await fetch('https://api.github.com/users/prasannab4362/repos?sort=pushed&per_page=15', {
+    const res = await fetch('https://api.github.com/users/prasannab4362/repos?per_page=100', {
       signal: controller.signal,
       next: { revalidate: 3600 },
-      headers: {
-        'User-Agent': 'Portfolio-AIML-App'
-      }
+      headers: { 'User-Agent': 'Portfolio-AIML-App' },
     });
     clearTimeout(timeoutId);
 
     if (res.ok) {
-      const allRepos: Repo[] = await res.json();
-      if (Array.isArray(allRepos) && allRepos.length > 0) {
-        repos = allRepos.slice(0, 6);
-      }
+      const all: Repo[] = await res.json();
+      if (Array.isArray(all)) live = Object.fromEntries(all.map((r) => [r.name, r]));
     }
   } catch {
-    // Instant fallback ensures zero latency / freeze on SSR
-    repos = fallbackRepos;
+    // Fall back to the curated data below
   }
 
+  const repos: Repo[] = featured.map((f, i) => {
+    const r = live[f.name];
+    return {
+      id: r?.id ?? i,
+      name: f.name,
+      description: r?.description && r.description.length > 40 ? r.description : f.desc,
+      html_url: r?.html_url ?? `https://github.com/prasannab4362/${f.name}`,
+      stargazers_count: r?.stargazers_count ?? 0,
+      language: r?.language ?? f.language,
+      pushed_at: r?.pushed_at ?? '',
+    };
+  });
+
+  const streakUrl =
+    'https://github-readme-streak-stats.herokuapp.com/?user=prasannab4362&hide_border=true' +
+    '&background=070b16&ring=2f5bff&fire=7894ff&currStreakNum=f4f6fb&currStreakLabel=7894ff' +
+    '&sideNums=f4f6fb&sideLabels=9aa3b8&dates=5d6780&stroke=1a2236';
+
   return (
-    <section className={styles.container} id="github-section">
-      <div className={styles.content}>
-        
-        {/* Header */}
-        <div className={styles.header}>
-          <span className={styles.tagline} style={{ color: 'var(--primary-accent)', fontSize: '0.8rem', fontWeight: 700, letterSpacing: '0.15em', textTransform: 'uppercase' }}>OPEN SOURCE</span>
-          <h2 className={styles.title}>GitHub & AI Repositories</h2>
-          <p className={styles.subtitle}>Open source machine learning architectures, agentic pipelines, and code repositories.</p>
-        </div>
- 
-        {/* GitHub Streaks Banner */}
-        <div className={styles.streakContainer}>
-          <h3 className={styles.sectionHeading}>Engineering Activity</h3>
-          <div className={styles.streakWrapper}>
-            <img 
-              src="https://github-readme-streak-stats.herokuapp.com/?user=prasannab4362&theme=radical&hide_border=true&background=0d1117" 
-              alt="Prasanna B GitHub Contribution Streak Stats" 
-              className={styles.streakImage}
-              loading="lazy"
-              decoding="async"
-            />
+    <section className={`section ${styles.section}`} id="github-section">
+      <div className="container">
+        <div className={styles.head}>
+          <div>
+            <span className="eyebrow reveal"><b>05</b> — Open source</span>
+            <h2 className={`${styles.title} reveal`} style={{ ['--d' as string]: '80ms' }}>
+              AI <em className="serif">repositories</em>
+            </h2>
           </div>
+          <a
+            href="https://github.com/prasannab4362"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="btn btn-ghost reveal"
+          >
+            github.com/prasannab4362 <ArrowUpRight size={16} />
+          </a>
         </div>
- 
-        {/* Repositories Grid */}
-        <div className={styles.reposContainer}>
-          <h3 className={styles.sectionHeading}>Featured AI Repositories</h3>
-          <div className={styles.grid}>
-            {repos.map((repo) => (
-              <a 
-                key={repo.id} 
-                href={repo.html_url} 
-                target="_blank" 
-                rel="noopener noreferrer" 
-                className={styles.card}
-              >
-                <div className={styles.cardHeader}>
-                  <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={styles.repoIcon}><path d="M15 22v-4a4.8 4.8 0 0 0-1-3.5c3 0 6-2 6-5.5.08-1.25-.27-2.48-1-3.5.28-1.15.28-2.35 0-3.5 0 0-1 0-3 1.5-2.64-.5-5.36-.5-8 0C6 2 5 2 5 2c-.3 1.15-.3 2.35 0 3.5A5.403 5.403 0 0 0 4 9c0 3.5 3 5.5 6 5.5-.39.49-.68 1.05-.85 1.65-.17.6-.22 1.23-.15 1.85v4"></path><path d="M9 18c-4.51 2-5-2-7-2"></path></svg>
-                  <h4 className={styles.repoName}>{repo.name}</h4>
-                </div>
-                
-                <p className={styles.repoDesc}>
-                  {repo.description || 'Machine learning and artificial intelligence project repository.'}
-                </p>
-                
-                <div className={styles.cardFooter}>
-                  {repo.language && (
-                    <span className={styles.language}>
-                      <span className={styles.langDot}></span>
-                      {repo.language}
+
+        <div className={styles.layout}>
+          <div className={`${styles.streak} reveal`}>
+            <span className={styles.streakLabel}>Contribution streak</span>
+<StreakImage src={streakUrl} className={styles.streakImage} />
+          </div>
+
+          <ul className={styles.repos}>
+            {repos.map((repo, i) => (
+              <li key={repo.id} className="reveal" style={{ ['--d' as string]: `${i * 50}ms` }}>
+                <a href={repo.html_url} target="_blank" rel="noopener noreferrer" className={styles.repo}>
+                  <span className={styles.repoIdx}>{String(i + 1).padStart(2, '0')}</span>
+                  <span className={styles.repoMain}>
+                    <span className={styles.repoName}>{repo.name.replace(/[_-]/g, ' ')}</span>
+                    <span className={styles.repoDesc}>
+                      {repo.description || 'Machine learning and artificial intelligence project repository.'}
                     </span>
-                  )}
-                  <span className={styles.stars}>
-                    <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg>
-                    {repo.stargazers_count}
                   </span>
-                </div>
-              </a>
+                  <span className={styles.repoMeta}>
+                    {repo.language && (
+                      <span className={styles.lang}><span className={styles.langDot} />{repo.language}</span>
+                    )}
+                    <span className={styles.stars}>★ {repo.stargazers_count}</span>
+                  </span>
+                  <ArrowUpRight size={18} className={styles.repoArrow} />
+                </a>
+              </li>
             ))}
-          </div>
+          </ul>
         </div>
-        
       </div>
     </section>
   );

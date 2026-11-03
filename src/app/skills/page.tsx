@@ -1,9 +1,12 @@
+import { pageMetadata } from "@/lib/site";
 import SkillsMarquee from "@/components/SkillsMarquee/SkillsMarquee";
 
-export const metadata = {
-  title: "Skills & Arsenal | Prasanna B — AI/ML Engineer",
-  description: "Technical AI arsenal including PyTorch, Deep Learning, Generative AI, Agentic workflows, Computer Vision, and MLOps.",
-};
+export const metadata = pageMetadata({
+  title: "Skills & Toolkit",
+  description: "AI/ML skills of Prasanna B: PyTorch, TensorFlow, LangChain, LangGraph, RAG, vision-language models, Stable Diffusion, OpenCV, FastAPI, Docker and MLOps.",
+  path: "/skills",
+  keywords: ["PyTorch", "LangChain", "RAG", "Stable Diffusion", "AI skills"],
+});
 
 export default function SkillsPage() {
   return (

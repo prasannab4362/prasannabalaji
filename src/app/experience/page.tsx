@@ -1,9 +1,12 @@
+import { pageMetadata } from "@/lib/site";
 import ExperienceTimeline from "@/components/ExperienceTimeline/ExperienceTimeline";
 
-export const metadata = {
-  title: "Experience & Roadmap | Prasanna B — AI/ML Engineer",
-  description: "Professional experience of Prasanna B as an AI/ML Engineer and Machine Learning Instructor.",
-};
+export const metadata = pageMetadata({
+  title: "Experience",
+  description: "Professional experience of Prasanna B: AI/ML Engineer and Python Developer at Creative Bees, and Robotics Engineer & trainer at Robomatic, Coimbatore.",
+  path: "/experience",
+  keywords: ["AI ML Engineer experience", "Creative Bees", "Robomatic"],
+});
 
 export default function ExperiencePage() {
   return (

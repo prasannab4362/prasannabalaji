@@ -2,62 +2,60 @@
 
 import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
+import Image from 'next/image';
 import { usePathname } from 'next/navigation';
+import { ArrowUpRight } from 'lucide-react';
 import styles from './Navbar.module.css';
+
+const navLinks = [
+  { name: "Home", id: "home", path: "/" },
+  { name: "About", id: "about", path: "/about" },
+  { name: "Skills", id: "skills", path: "/skills" },
+  { name: "Experience", id: "experience", path: "/experience" },
+  { name: "Projects", id: "projects", path: "/projects" },
+  { name: "Teaching", id: "teaching", path: "/teaching" },
+  { name: "Contact", id: "contact", path: "/contact" },
+];
 
 export default function Navbar() {
   const pathname = usePathname();
   const [isOpen, setIsOpen] = useState(false);
-  const [activeSection, setActiveSection] = useState("home");
-
-  const navLinks = [
-    { name: "Home", id: "home", path: "/" },
-    { name: "About", id: "about", path: "/about" },
-    { name: "Skills", id: "skills", path: "/skills" },
-    { name: "Experience", id: "experience", path: "/experience" },
-    { name: "Projects", id: "projects", path: "/projects" },
-    { name: "Contact", id: "contact", path: "/contact" },
-  ];
+  const [scrolled, setScrolled] = useState(false);
+  const [scrollSection, setScrollSection] = useState("home");
+  const activeSection = pathname === "/"
+    ? scrollSection
+    : navLinks.find(link => pathname === link.path)?.id ?? "";
 
   useEffect(() => {
-    if (pathname !== "/") {
-      // If we are on subpages, just use pathname to determine active link
-      const current = navLinks.find(link => pathname === link.path);
-      if (current) {
-        setActiveSection(current.id);
-      }
-      return;
-    }
+    const onScroll = () => setScrolled(window.scrollY > 24);
+    onScroll();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => window.removeEventListener('scroll', onScroll);
+  }, []);
 
-    // Scrollspy Intersection Observer setup for homepage
-    const observerOptions = {
-      root: null, // viewport
-      rootMargin: "-20% 0px -60% 0px", // focus area
-      threshold: 0,
-    };
+  useEffect(() => {
+    document.body.style.overflow = isOpen ? 'hidden' : '';
+    return () => { document.body.style.overflow = ''; };
+  }, [isOpen]);
 
-    const handleIntersection = (entries: IntersectionObserverEntry[]) => {
-      entries.forEach((entry) => {
-        if (entry.isIntersecting) {
-          setActiveSection(entry.target.id);
-        }
-      });
-    };
+  useEffect(() => {
+    if (pathname !== "/") return;
 
-    const observer = new IntersectionObserver(handleIntersection, observerOptions);
+    const observer = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) setScrollSection(entry.target.id);
+        });
+      },
+      { rootMargin: "-40% 0px -55% 0px", threshold: 0 }
+    );
 
-    const sectionIds = ["home", "about", "skills", "experience", "projects", "contact"];
-    sectionIds.forEach((id) => {
+    navLinks.forEach(({ id }) => {
       const el = document.getElementById(id);
       if (el) observer.observe(el);
     });
 
-    return () => {
-      sectionIds.forEach((id) => {
-        const el = document.getElementById(id);
-        if (el) observer.unobserve(el);
-      });
-    };
+    return () => observer.disconnect();
   }, [pathname]);
 
   const handleLinkClick = (e: React.MouseEvent<HTMLAnchorElement>, id: string) => {
@@ -67,61 +65,72 @@ export default function Navbar() {
       const element = document.getElementById(id);
       if (element) {
         element.scrollIntoView({ behavior: 'smooth' });
-        // Update URL hash cleanly
         window.history.pushState(null, "", `#${id}`);
       }
     }
   };
 
   return (
-    <nav className={styles.navbar}>
-      <Link href="/" className={styles.brand} onClick={() => setIsOpen(false)}>
-        <img src="/logo.jpg" alt="Logo" className={styles.logo} />
-        <div className={styles.brandText}>
-          <span className={styles.name}>Prasanna B</span>
-          <span className={styles.title}>AI / ML Engineer</span>
+    <header className={`${styles.navbar} ${scrolled ? styles.scrolled : ''} ${isOpen ? styles.menuOpen : ''}`}>
+      <div className={styles.inner}>
+        <Link href="/" className={styles.brand} onClick={() => setIsOpen(false)} aria-label="Prasanna B — home">
+          <Image src="/logo.jpg" alt="" className={styles.logo} width={36} height={36} priority />
+          <span className={styles.brandText}>
+            <span className={styles.name}>Prasanna B</span>
+            <span className={styles.title}>AI / ML Engineer</span>
+          </span>
+        </Link>
+
+        <nav className={styles.links} aria-label="Primary">
+          {navLinks.map((link) => (
+            <Link
+              key={link.name}
+              href={pathname === "/" ? `#${link.id}` : link.path}
+              onClick={(e) => handleLinkClick(e, link.id)}
+              className={`${styles.link} ${activeSection === link.id ? styles.active : ''}`}
+              aria-current={activeSection === link.id ? 'page' : undefined}
+            >
+              {link.name}
+            </Link>
+          ))}
+        </nav>
+
+        <a href="mailto:prasannamb4362@gmail.com" className={styles.cta}>
+          Let&apos;s talk <ArrowUpRight size={15} />
+        </a>
+
+        <button
+          className={styles.menuToggle}
+          onClick={() => setIsOpen(!isOpen)}
+          aria-label={isOpen ? "Close navigation menu" : "Open navigation menu"}
+          aria-expanded={isOpen}
+        >
+          <span className={styles.bar} />
+          <span className={styles.bar} />
+        </button>
+      </div>
+
+      <div className={`${styles.mobileMenu} ${isOpen ? styles.mobileMenuOpen : ''}`} aria-hidden={!isOpen}>
+        <nav className={styles.mobileLinks} aria-label="Mobile">
+          {navLinks.map((link, i) => (
+            <Link
+              key={link.name}
+              href={pathname === "/" ? `#${link.id}` : link.path}
+              onClick={(e) => handleLinkClick(e, link.id)}
+              className={`${styles.mobileLink} ${activeSection === link.id ? styles.activeMobile : ''}`}
+              style={{ transitionDelay: isOpen ? `${80 + i * 45}ms` : '0ms' }}
+              tabIndex={isOpen ? 0 : -1}
+            >
+              <span className={styles.mobileIdx}>0{i + 1}</span>
+              {link.name}
+            </Link>
+          ))}
+        </nav>
+        <div className={styles.mobileFoot}>
+          <a href="mailto:prasannamb4362@gmail.com" tabIndex={isOpen ? 0 : -1}>prasannamb4362@gmail.com</a>
+          <span>Coimbatore, India</span>
         </div>
-      </Link>
-      
-      {/* Desktop Links */}
-      <div className={styles.links}>
-        {navLinks.map((link) => (
-          <Link 
-            key={link.name} 
-            href={pathname === "/" ? `#${link.id}` : link.path}
-            onClick={(e) => handleLinkClick(e, link.id)}
-            className={`${styles.link} ${activeSection === link.id ? styles.active : ''}`}
-            aria-current={activeSection === link.id ? 'page' : undefined}
-          >
-            {link.name}
-          </Link>
-        ))}
       </div>
-
-      {/* Mobile Menu Toggler */}
-      <button 
-        className={styles.menuToggle} 
-        onClick={() => setIsOpen(!isOpen)} 
-        aria-label="Toggle Navigation Menu"
-        aria-expanded={isOpen}
-      >
-        <span className={`${styles.hamburger} ${isOpen ? styles.open : ''}`}></span>
-      </button>
-
-      {/* Mobile Links Overlay */}
-      <div className={`${styles.mobileLinks} ${isOpen ? styles.mobileLinksOpen : ''}`}>
-        {navLinks.map((link) => (
-          <Link 
-            key={link.name} 
-            href={pathname === "/" ? `#${link.id}` : link.path}
-            onClick={(e) => handleLinkClick(e, link.id)}
-            className={`${styles.mobileLink} ${activeSection === link.id ? styles.activeMobile : ''}`}
-            aria-current={activeSection === link.id ? 'page' : undefined}
-          >
-            {link.name}
-          </Link>
-        ))}
-      </div>
-    </nav>
+    </header>
   );
 }

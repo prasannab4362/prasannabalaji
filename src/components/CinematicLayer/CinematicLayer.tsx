@@ -32,23 +32,22 @@ export default function CinematicLayer() {
 
     const ctx = canvas.getContext('2d', { alpha: true });
     if (!ctx) return;
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
 
     let animationFrameId: number;
     let width = (canvas.width = window.innerWidth);
     let height = (canvas.height = window.innerHeight);
 
     // Responsive particle count based on screen size
-    const particleCount = Math.min(85, Math.floor((width * height) / 15000));
+    const particleCount = Math.min(70, Math.floor((width * height) / 19000));
     const maxConnectionDistance = 145;
     const mouse = { x: -1000, y: -1000, radius: 160 };
 
-    // Electric Cyan, Cobalt Blue, Neon Emerald, and Ice White
+    // Cobalt, bright cobalt and white
     const colors = [
-      'rgba(0, 240, 255, ',    // Electric Cyan
-      'rgba(56, 189, 248, ',   // Sky Blue
-      'rgba(59, 130, 246, ',   // Cobalt Blue
-      'rgba(16, 185, 129, ',   // Neon Emerald
-      'rgba(248, 250, 252, ',  // Crisp Ice White
+      'rgba(47, 91, 255, ',
+      'rgba(120, 148, 255, ',
+      'rgba(244, 246, 251, ',
     ];
 
     const particles: Particle[] = [];
@@ -158,7 +157,7 @@ export default function CinematicLayer() {
             ctx.beginPath();
             ctx.moveTo(p1.x, p1.y);
             ctx.lineTo(p2.x, p2.y);
-            ctx.strokeStyle = `rgba(0, 240, 255, ${lineAlpha})`;
+            ctx.strokeStyle = `rgba(120, 148, 255, ${lineAlpha * 0.8})`;
             ctx.lineWidth = 0.75;
             ctx.stroke();
 
@@ -169,7 +168,7 @@ export default function CinematicLayer() {
                 toIdx: j,
                 progress: 0,
                 speed: Math.random() * 0.022 + 0.012,
-                color: Math.random() > 0.4 ? '#00f0ff' : '#38bdf8',
+                color: Math.random() > 0.4 ? '#7894ff' : '#f4f6fb',
               });
             }
           }
@@ -199,7 +198,7 @@ export default function CinematicLayer() {
         ctx.beginPath();
         ctx.arc(currentX, currentY, 2.2, 0, Math.PI * 2);
         ctx.fillStyle = pulse.color;
-        ctx.shadowColor = '#00f0ff';
+        ctx.shadowColor = '#2f5bff';
         ctx.shadowBlur = 10;
         ctx.fill();
         ctx.shadowBlur = 0;
@@ -230,6 +229,9 @@ export default function CinematicLayer() {
         height: '100%',
         pointerEvents: 'none',
         zIndex: 1,
+        opacity: 0.7,
+        maskImage: 'linear-gradient(to bottom, #000 40%, transparent 95%)',
+        WebkitMaskImage: 'linear-gradient(to bottom, #000 40%, transparent 95%)',
       }}
       aria-hidden="true"
     />

@@ -19,7 +19,7 @@ export default function CustomCursor() {
     const onMouseMove = (e: MouseEvent) => {
       posRef.current.targetX = e.clientX;
       posRef.current.targetY = e.clientY;
-      if (!isVisible) setIsVisible(true);
+      setIsVisible(true);
     };
 
     const onMouseOver = (e: MouseEvent) => {
@@ -41,8 +41,8 @@ export default function CustomCursor() {
     const renderLoop = () => {
       const pos = posRef.current;
       // Damped interpolation for silky smooth trailing
-      pos.x += (pos.targetX - pos.x) * 0.25;
-      pos.y += (pos.targetY - pos.y) * 0.25;
+      pos.x += (pos.targetX - pos.x) * 0.2;
+      pos.y += (pos.targetY - pos.y) * 0.2;
 
       if (cursorRef.current) {
         cursorRef.current.style.transform = `translate3d(${pos.x}px, ${pos.y}px, 0) translate(-50%, -50%)`;
@@ -61,7 +61,7 @@ export default function CustomCursor() {
       document.removeEventListener('mouseleave', onMouseLeave);
       if (animIdRef.current) cancelAnimationFrame(animIdRef.current);
     };
-  }, [isVisible]);
+  }, []);
 
   return (
     <div
@@ -75,7 +75,7 @@ export default function CustomCursor() {
         top: 0,
         left: 0,
         zIndex: 9999,
-        transition: 'width 0.2s ease, height 0.2s ease, background-color 0.2s ease, opacity 0.2s ease',
+        transition: 'width 0.35s cubic-bezier(0.2, 0.7, 0.1, 1), height 0.35s cubic-bezier(0.2, 0.7, 0.1, 1), opacity 0.2s ease',
       }}
       aria-hidden="true"
     />

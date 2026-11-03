@@ -1,9 +1,12 @@
+import { pageMetadata } from "@/lib/site";
 import ContactSection from "@/components/ContactSection/ContactSection";
 
-export const metadata = {
-  title: "Contact | Prasanna B — AI/ML Engineer",
-  description: "Get in touch with Prasanna B for AI/ML engineering roles, Agentic AI architectures, computer vision, and deep learning systems.",
-};
+export const metadata = pageMetadata({
+  title: "Contact",
+  description: "Contact Prasanna B, AI/ML Engineer in Coimbatore, India — for AI engineering roles, RAG and generative AI projects, freelance work, or STEM teaching collaborations.",
+  path: "/contact",
+  keywords: ["hire AI engineer", "AI freelancer Coimbatore", "contact Prasanna B"],
+});
 
 export default function ContactPage() {
   return (
